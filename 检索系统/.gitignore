@@ -1,0 +1,19 @@
+# Visual Studio / MSBuild
+.vs/
+obj/
+bin/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+*.ipch
+
+# 调试与临时文件
+*.pdb
+*.ilk
+*.exp
+*.idb
+*.log
+
+# 截图临时文件（docs 下的文档截图需要保留）
+*.bmp

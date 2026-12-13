@@ -1,1 +1,19 @@
-# 初始化占位（稍后由完整提交替换）
+# 本地工具与临时文件
+.tools/
+
+# Visual Studio 构建产物
+[Oo]bj/
+[Bb]in/
+.vs/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+*.ipch
+*.pdb
+*.ilk
+*.exp
+
+# 其它
+Thumbs.db
+Desktop.ini
