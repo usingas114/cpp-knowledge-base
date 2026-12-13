@@ -34,6 +34,13 @@ int RunSelfTest(const std::filesystem::path& outputFile, const std::wstring& roo
     report += L"corpus root: " + root.wstring() + L"\n";
     report += L"doc count: " + std::to_wstring(index.docs.size()) + L"\n";
     report += L"chapter count: " + std::to_wstring(index.chapters.size()) + L"\n";
+    int sourceDocs = 0;
+    for (const kb::Document& doc : index.docs) {
+        if (doc.isSource) {
+            ++sourceDocs;
+        }
+    }
+    report += L"source docs: " + std::to_wstring(sourceDocs) + L"\n";
     report += L"index time(ms): " + std::to_wstring(index.scanMs) + L"\n\n";
 
     struct SearchCase {
@@ -50,6 +57,7 @@ int RunSelfTest(const std::filesystem::path& outputFile, const std::wstring& roo
         {L"epoll", L"", false},
         {L"CMake", L"9. 编译、调试与工程实践", false},
         {L"智能指针", L"", true},
+        {L"example", L"", false},
     };
 
     int failures = 0;
@@ -93,10 +101,22 @@ int RunSelfTest(const std::filesystem::path& outputFile, const std::wstring& roo
             ++failures;
         }
     }
+    {
+        kb::SearchOptions options;
+        options.query = L"example";
+        const kb::SearchResult result = kb::Search(index.docs, options);
+        report += L"query=[example] hits=" + std::to_wstring(result.totalMatched) + L"\n";
+        if (result.totalMatched == 0) {
+            ++failures;
+        }
+    }
     if (!generalQueryMatched) {
         ++failures;
     }
     if (index.docs.size() < 50) {
+        ++failures;
+    }
+    if (sourceDocs < 10) {
         ++failures;
     }
 

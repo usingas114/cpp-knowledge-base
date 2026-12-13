@@ -163,6 +163,18 @@ void ApplyRichEditFont(HWND edit) {
     ::SendMessageW(edit, EM_SETSEL, 0, 0);
 }
 
+void ApplyCodeFont(HWND edit) {
+    CHARFORMAT2W cf{};
+    cf.cbSize = sizeof(cf);
+    cf.dwMask = CFM_FACE | CFM_SIZE | CFM_COLOR | CFM_BACKCOLOR;
+    wcscpy_s(cf.szFaceName, L"Consolas");
+    cf.yHeight = 10 * 20; // 10pt = 200 twips
+    cf.crTextColor = ::GetSysColor(COLOR_WINDOWTEXT);
+    cf.crBackColor = ::GetSysColor(COLOR_WINDOW);
+    ::SendMessageW(edit, EM_SETCHARFORMAT, SCF_ALL, reinterpret_cast<LPARAM>(&cf));
+    ::SendMessageW(edit, EM_SETSEL, 0, 0);
+}
+
 std::wstring ToRichEditText(const std::wstring& lfText) {
     std::wstring out;
     out.reserve(lfText.size() + lfText.size() / 16);
@@ -174,6 +186,32 @@ std::wstring ToRichEditText(const std::wstring& lfText) {
         }
     }
     return out;
+}
+
+std::wstring PreviewWindowTitle(const Document& doc) {
+    return doc.title + (doc.isSource ? L" - 示例源码" : L" - 文档预览");
+}
+
+void HighlightRichEdit(HWND edit, const std::vector<std::wstring>& terms);
+
+// 填充预览窗口正文：Markdown 走阅读视图/源码，C++ 示例走等宽字体原样源码
+void FillPreviewBody(const Document& doc) {
+    if (!g.hPreviewBody) {
+        return;
+    }
+    std::wstring previewText;
+    if (doc.isSource) {
+        previewText = doc.text;
+    } else {
+        previewText = g.rawMarkdown ? doc.text : MarkdownToPlainText(doc.text);
+    }
+    SetWindowTextW(g.hPreviewBody, ToRichEditText(previewText).c_str());
+    if (doc.isSource) {
+        ApplyCodeFont(g.hPreviewBody);
+    } else {
+        ApplyRichEditFont(g.hPreviewBody);
+    }
+    HighlightRichEdit(g.hPreviewBody, SplitTerms(ToLower(GetText(g.hSearchEdit))));
 }
 
 void HighlightRichEdit(HWND edit, const std::vector<std::wstring>& terms) {
@@ -349,12 +387,8 @@ void RefreshPreviewWindow() {
     const Document& doc = g.docs[docIndex];
     g.previewDoc = docIndex;
     SetWindowTextW(g.hPreviewLabel, doc.relPath.c_str());
-    const std::wstring previewText =
-        g.rawMarkdown ? doc.text : MarkdownToPlainText(doc.text);
-    SetWindowTextW(g.hPreviewBody, ToRichEditText(previewText).c_str());
-    ApplyRichEditFont(g.hPreviewBody);
-    HighlightRichEdit(g.hPreviewBody, SplitTerms(ToLower(GetText(g.hSearchEdit))));
-    SetWindowTextW(g.hPreviewWnd, (doc.title + L" - 文档预览").c_str());
+    FillPreviewBody(doc);
+    SetWindowTextW(g.hPreviewWnd, PreviewWindowTitle(doc).c_str());
 }
 
 void DoSearch(bool selectFirst) {
@@ -416,10 +450,17 @@ void RebuildTree() {
         if (!chapterItem) {
             continue;
         }
+        // 先列本章 README 主题，再列配套示例源码
         for (size_t i = 0; i < g.docs.size(); ++i) {
-            if (g.docs[i].chapter == chapter) {
+            if (g.docs[i].chapter == chapter && !g.docs[i].isSource) {
                 AddTreeItem(chapterItem, g.docs[i].title, MakeNodeParam(NodeKind::Document, i),
                             1);
+            }
+        }
+        for (size_t i = 0; i < g.docs.size(); ++i) {
+            if (g.docs[i].chapter == chapter && g.docs[i].isSource) {
+                AddTreeItem(chapterItem, L"示例源码 example.cpp",
+                            MakeNodeParam(NodeKind::Document, i), 2);
             }
         }
     }
@@ -465,7 +506,7 @@ void OpenPreview(size_t docIndex) {
         const int x = workArea.left + (workWidth - width) / 2;
         const int y = workArea.top + (workHeight - height) / 2;
         g.hPreviewWnd = CreateWindowExW(
-            WS_EX_APPWINDOW, kPreviewClass, (doc.title + L" - 文档预览").c_str(),
+            WS_EX_APPWINDOW, kPreviewClass, PreviewWindowTitle(doc).c_str(),
             WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, x, y, width, height, nullptr, nullptr,
             reinterpret_cast<HINSTANCE>(GetWindowLongPtrW(g.hwnd, GWLP_HINSTANCE)),
             nullptr);
@@ -475,13 +516,9 @@ void OpenPreview(size_t docIndex) {
     }
 
     g.previewDoc = docIndex;
-    SetWindowTextW(g.hPreviewWnd, (doc.title + L" - 文档预览").c_str());
+    SetWindowTextW(g.hPreviewWnd, PreviewWindowTitle(doc).c_str());
     SetWindowTextW(g.hPreviewLabel, doc.relPath.c_str());
-    const std::wstring previewText =
-        g.rawMarkdown ? doc.text : MarkdownToPlainText(doc.text);
-    SetWindowTextW(g.hPreviewBody, ToRichEditText(previewText).c_str());
-    ApplyRichEditFont(g.hPreviewBody);
-    HighlightRichEdit(g.hPreviewBody, SplitTerms(ToLower(GetText(g.hSearchEdit))));
+    FillPreviewBody(doc);
 
     ShowWindow(g.hPreviewWnd, SW_SHOWNORMAL);
     SetForegroundWindow(g.hPreviewWnd);
@@ -772,9 +809,9 @@ void CreateControls(HWND hwnd) {
 
     EnumChildWindows(hwnd, SetChildFontProc, reinterpret_cast<LPARAM>(g.hFont));
 
-    // 树控件图标：文件夹（章节）与文档图标
+    // 树控件图标：文件夹（章节）、文档（README）、源码（example.cpp）
     g.hTreeIcons = ImageList_Create(::GetSystemMetrics(SM_CXSMICON),
-                                    ::GetSystemMetrics(SM_CYSMICON), ILC_COLOR32 | ILC_MASK, 2, 2);
+                                    ::GetSystemMetrics(SM_CYSMICON), ILC_COLOR32 | ILC_MASK, 3, 3);
     if (g.hTreeIcons) {
         SHFILEINFOW info{};
         if (::SHGetFileInfoW(L"folder", FILE_ATTRIBUTE_DIRECTORY, &info, sizeof(info),
@@ -785,6 +822,13 @@ void CreateControls(HWND hwnd) {
         }
         info = {};
         if (::SHGetFileInfoW(L"document.md", FILE_ATTRIBUTE_NORMAL, &info, sizeof(info),
+                             SHGFI_ICON | SHGFI_SMALLICON | SHGFI_USEFILEATTRIBUTES) &&
+            info.hIcon) {
+            ImageList_AddIcon(g.hTreeIcons, info.hIcon);
+            DestroyIcon(info.hIcon);
+        }
+        info = {};
+        if (::SHGetFileInfoW(L"source.cpp", FILE_ATTRIBUTE_NORMAL, &info, sizeof(info),
                              SHGFI_ICON | SHGFI_SMALLICON | SHGFI_USEFILEATTRIBUTES) &&
             info.hIcon) {
             ImageList_AddIcon(g.hTreeIcons, info.hIcon);

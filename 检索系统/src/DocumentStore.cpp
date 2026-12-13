@@ -152,20 +152,25 @@ IndexResult BuildIndex(const std::filesystem::path& root) {
     result.root = root;
 
     auto addDocument = [&result, &root](const std::filesystem::path& file,
-                                        const std::wstring& chapter) {
+                                        const std::wstring& chapter, bool isSource) {
         Document doc;
         doc.path = file;
         doc.relPath = file.lexically_relative(root).generic_wstring();
         doc.chapter = chapter;
+        doc.isSource = isSource;
         doc.text = ReadTextFileUtf8(file);
         if (doc.text.empty()) {
             return;
         }
-        doc.title = ExtractTitle(doc.text);
-        if (doc.title.empty()) {
-            doc.title = file.parent_path().filename().wstring();
+        if (isSource) {
+            doc.title = L"example.cpp";
+        } else {
+            doc.title = ExtractTitle(doc.text);
+            if (doc.title.empty()) {
+                doc.title = file.parent_path().filename().wstring();
+            }
+            ExtractHeadings(doc.text, doc.headings);
         }
-        ExtractHeadings(doc.text, doc.headings);
         doc.lowerText = ToLower(doc.text);
         doc.lowerTitle = ToLower(doc.title);
         doc.lowerHeadings.reserve(doc.headings.size());
@@ -177,7 +182,7 @@ IndexResult BuildIndex(const std::filesystem::path& root) {
 
     std::error_code ec;
     if (std::filesystem::exists(root / L"README.md", ec)) {
-        addDocument(root / L"README.md", L"知识库总览");
+        addDocument(root / L"README.md", L"知识库总览", false);
     }
 
     std::vector<std::filesystem::directory_entry> chapterDirs;
@@ -203,7 +208,13 @@ IndexResult BuildIndex(const std::filesystem::path& root) {
         }
         std::sort(files.begin(), files.end());
         for (const auto& file : files) {
-            addDocument(file, chapter);
+            addDocument(file, chapter, false);
+        }
+        // 每章配套示例源码（example.cpp）也纳入索引
+        const std::filesystem::path exampleFile = chapterEntry.path() / L"example.cpp";
+        std::error_code exampleEc;
+        if (std::filesystem::exists(exampleFile, exampleEc)) {
+            addDocument(exampleFile, chapter, true);
         }
     }
 

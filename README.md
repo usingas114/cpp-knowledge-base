@@ -72,7 +72,7 @@ std::thread、mutex 与锁、condition_variable、atomic 与内存序、future/a
 
 ## 配套工具
 
-- [知识库检索系统](检索系统/README.md)：基于本知识库的 Windows 桌面检索工具（C++/Win32，界面参考注册表编辑器），支持全文检索、章节范围过滤、匹配高亮与内置阅读窗口。
+- [知识库检索系统](检索系统/README.md)：基于本知识库的 Windows 桌面检索工具（C++/Win32，界面参考注册表编辑器），支持全文检索、章节范围过滤、匹配高亮与内置阅读窗口，并可查看各章配套的 `example.cpp` 示例源码。
 
 ## 学习路线
 
