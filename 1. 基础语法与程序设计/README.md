@@ -46,3 +46,14 @@ C++ 的语法细节多、坑也多——未定义行为（UB）、整数提升�
 - 本章的**数组/字符串**将在第 4 章被 `std::vector` / `std::string` 全面升级。
 
 > 学完本章建议进入：[第 2 章 面向对象编程](../2.%20面向对象编程/README.md)
+
+## 配套示例
+
+本章提供一个可直接编译运行的示例合集：[example.cpp](./example.cpp)。
+
+```bat
+cl /nologo /std:c++17 /EHsc /utf-8 example.cpp
+example.exe --list
+example.exe
+```
+

@@ -46,3 +46,14 @@
 - 第 4 章的容器（`vector` 扩容、迭代器失效）反过来是本章结论的工程检验。
 
 > 学完本章建议进入：[第 4 章 标准库与 STL](../4.%20标准库与%20STL/README.md)
+
+## 配套示例
+
+本章提供一个可直接编译运行的示例合集：[example.cpp](./example.cpp)。
+
+```bat
+cl /nologo /std:c++17 /EHsc /utf-8 example.cpp
+example.exe --list
+example.exe
+```
+

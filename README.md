@@ -84,6 +84,7 @@ std::thread、mutex 与锁、condition_variable、atomic 与内存序、future/a
 ## 使用说明
 
 - 每个**主题**对应一个目录，正文是该目录下的 `README.md`；章节目录的 `README.md` 是本章索引。
+- 每章目录下另提供配套示例合集 `example.cpp`：`example --list` 查看示例，无参数运行全部安全示例，`example <名称>` 运行单个示例。
 - 代码以 **C++17** 为基线，涉及 C++20/23 的地方在代码注释中标注版本。
 - 建议边读边用编译器验证示例；「未定义行为」类的例子请只做阅读，不要依赖其输出。
 - 目录与文件用中文命名，链接中 ASCII 空格统一编码为 `%20`，可直接被 Typora / Obsidian / VS Code / GitHub 渲染。

@@ -46,3 +46,13 @@
 - 第 9 章的 profiling 工具是本章的测量手段。
 
 > 上一章：[第 9 章 编译、调试与工程实践](../9.%20编译、调试与工程实践/README.md)｜下一章：[第 11 章 应用方向进阶](../11.%20应用方向进阶/README.md)
+
+## 配套示例
+
+本章提供一个可直接编译运行的示例合集：[example.cpp](./example.cpp)。
+
+```bat
+cl /nologo /std:c++17 /EHsc /utf-8 example.cpp
+example.exe --list
+example.exe
+```

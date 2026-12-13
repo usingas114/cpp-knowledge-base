@@ -48,3 +48,14 @@
 - 第 9 章构建系统需要关注 C++20/23 特性的编译器支持与 ABI 影响。
 
 > 上一章：[第 5 章 模板与泛型编程](../5.%20模板与泛型编程/README.md)｜下一章：[第 7 章 异常处理与错误管理](../7.%20异常处理与错误管理/README.md)
+
+## 配套示例
+
+本章提供一个可直接编译运行的示例合集：[example.cpp](./example.cpp)。
+
+```bat
+cl /nologo /std:c++17 /EHsc /utf-8 example.cpp
+example.exe --list
+example.exe
+```
+

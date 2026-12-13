@@ -46,3 +46,14 @@
 - 本章的**虚函数与对象模型**将在第 3 章「内存对齐、对象模型基础」中从内存角度复盘。
 
 > 学完本章建议进入：[第 3 章 内存管理与资源管理](../3.%20内存管理与资源管理/README.md)
+
+## 配套示例
+
+本章提供一个可直接编译运行的示例合集：[example.cpp](./example.cpp)。
+
+```bat
+cl /nologo /std:c++17 /EHsc /utf-8 example.cpp
+example.exe --list
+example.exe
+```
+

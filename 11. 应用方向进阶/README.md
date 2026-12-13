@@ -42,3 +42,13 @@
 - 数据库与分布式后端需要第 7、9 章的工程化与错误处理规范。
 
 > 上一章：[第 10 章 性能优化与底层知识](../10.%20性能优化与底层知识/README.md)｜[返回知识库总目录](../README.md)
+
+## 配套示例
+
+本章提供一个可直接编译运行的示例合集：[example.cpp](./example.cpp)。
+
+```bat
+cl /nologo /std:c++17 /EHsc /utf-8 example.cpp
+example.exe --list
+example.exe
+```

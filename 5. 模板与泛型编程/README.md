@@ -46,3 +46,14 @@
 - 第 9 章「编译链接」会解释模板实例化与编译时间的关系。
 
 > 上一章：[第 4 章 标准库与 STL](../4.%20标准库与%20STL/README.md)｜下一章：[第 6 章 现代 C++ 特性](../6.%20现代%20C++%20特性/README.md)
+
+## 配套示例
+
+本章提供一个可直接编译运行的示例合集：[example.cpp](./example.cpp)。
+
+```bat
+cl /nologo /std:c++17 /EHsc /utf-8 example.cpp
+example.exe --list
+example.exe
+```
+

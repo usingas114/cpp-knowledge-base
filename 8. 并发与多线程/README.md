@@ -46,3 +46,13 @@
 - 第 10 章的缓存与内存布局知识能解释伪共享问题。
 
 > 上一章：[第 7 章 异常处理与错误管理](../7.%20异常处理与错误管理/README.md)｜下一章：[第 9 章 编译、调试与工程实践](../9.%20编译、调试与工程实践/README.md)
+
+## 配套示例
+
+本章提供一个可直接编译运行的示例合集：[example.cpp](./example.cpp)。
+
+```bat
+cl /nologo /std:c++17 /EHsc /utf-8 example.cpp
+example.exe --list
+example.exe
+```

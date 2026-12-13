@@ -41,3 +41,13 @@ C++ 的错误处理是「多条腿走路」：异常（`throw`/`try`/`catch`）�
 - 第 9 章工程实践要求统一错误处理与日志规范。
 
 > 上一章：[第 6 章 现代 C++ 特性](../6.%20现代%20C++%20特性/README.md)｜下一章：[第 8 章 并发与多线程](../8.%20并发与多线程/README.md)
+
+## 配套示例
+
+本章提供一个可直接编译运行的示例合集：[example.cpp](./example.cpp)。
+
+```bat
+cl /nologo /std:c++17 /EHsc /utf-8 example.cpp
+example.exe --list
+example.exe
+```

@@ -50,3 +50,13 @@
 - 第 11 章的应用方向需要本章的工程能力作为载体。
 
 > 上一章：[第 8 章 并发与多线程](../8.%20并发与多线程/README.md)｜下一章：[第 10 章 性能优化与底层知识](../10.%20性能优化与底层知识/README.md)
+
+## 配套示例
+
+本章提供一个可直接编译运行的示例合集：[example.cpp](./example.cpp)。
+
+```bat
+cl /nologo /std:c++17 /EHsc /utf-8 example.cpp
+example.exe --list
+example.exe
+```
