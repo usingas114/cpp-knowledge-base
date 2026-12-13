@@ -112,3 +112,7 @@ std::thread、mutex 与锁、condition_variable、atomic 与内存序、future/a
 3. 在新主题所属章节的 `README.md` 索引表中登记一行，并更新本文件的学习进度。
 4. 相对链接中的 ASCII 空格写成 `%20`；跨章引用走 `../../<章节目录>/README.md` 或 `../../<章节目录>/<主题目录>/README.md`。
 5. 目录名避免 ASCII 冒号 `:`，需要冒号时使用全角「：」。
+
+## 许可证
+
+本项目采用 [MIT License](LICENSE)。
